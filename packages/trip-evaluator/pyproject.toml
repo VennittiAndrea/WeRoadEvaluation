@@ -1,0 +1,15 @@
+[project]
+name = "trip-evaluator"
+version = "0.1.0"
+description = "Evaluate WeRoad trips: selection, enrichment, flight prices and reports."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = ["weroad-catalog", "flight-search"]
+
+[tool.uv.sources]
+weroad-catalog = { workspace = true }
+flight-search = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
