@@ -44,6 +44,13 @@ repos:
         pass_filenames: false
         files: ^packages/[^/]+/(pyproject\.toml|CHANGELOG\.md)$
 
+      - id: actionlint
+        name: actionlint (GitHub workflows)
+        entry: uv run actionlint -no-color
+        language: system
+        pass_filenames: false
+        files: ^\.github/workflows/
+
       - id: lock-fresh
         name: uv.lock up to date
         entry: uv lock --check
