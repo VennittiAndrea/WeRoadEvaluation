@@ -224,3 +224,12 @@ def test_a_requested_stack_trace_is_kept_in_the_file(tmp_path: Path) -> None:
 
     [record] = _records(path)
     assert "Stack (most recent call last)" in str(record["stack"])
+
+
+def test_a_log_exactly_as_old_as_the_retention_is_kept(tmp_path: Path) -> None:
+    boundary = tmp_path / "boundary.jsonl"
+    boundary.write_text("")
+    _age(boundary, 30)
+
+    assert delete_expired_logs(tmp_path, max_age=timedelta(days=30), now=NOW) == []
+    assert boundary.exists()
