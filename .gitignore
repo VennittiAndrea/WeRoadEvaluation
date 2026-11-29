@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environment and tooling
+.venv/
+.env
+.env.*
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.import_linter_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+mutants/
+.mutmut-cache
+
+# Runtime output
+.cache/
+logs/
+reports/
+
+# Data downloaded for analysis (third-party content, never versioned)
+data/
