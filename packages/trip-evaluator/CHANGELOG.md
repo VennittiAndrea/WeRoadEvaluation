@@ -9,3 +9,6 @@ All notable changes to `trip-evaluator` are documented here. The format follows
 ### Added
 
 - Package skeleton with its version read from the manifest.
+- Logging foundation: a readable console log and one JSON-lines file per run,
+  with run and stage context that follows asyncio tasks, secret masking and
+  30-day retention of old run logs.
