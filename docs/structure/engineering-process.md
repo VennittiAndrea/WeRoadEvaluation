@@ -25,6 +25,18 @@ the root `pyproject.toml` (PEP 735), so their versions are locked like any other
 dependency. Every command runs through the environment: `uv run pytest`, `uv run
 ruff check`.
 
+Each package also declares its own test dependencies in its own `dev` group
+(today `pytest`). `uv run --package <pkg>` builds an environment holding only that
+package and its declared dependencies, which is how CI proves that a package's
+tests pass without its siblings (§3.2). The repository checks in `tools/devtools`
+are not a package. They run with `PYTHONPATH=tools` (set in the hooks and the
+workflows) and are tested and type-checked with everything else.
+
+**The git hooks are installed by you, once per clone**
+(`uv run pre-commit install --install-hooks`). An automated agent working in this
+repository cannot install them: writing to `.git/hooks` is blocked by its sandbox,
+because a hook is code that git runs automatically.
+
 **Where the interpreter lives (decided in step 0, uv 0.13.10).** The Python
 interpreter is installed by `uv` in its standard per-user folder
 (`~/.local/share/uv/python/`), not inside the repo. `uv` has no project setting
@@ -105,7 +117,7 @@ flowchart LR
 | Stage | Checks | Typical time |
 |---|---|---|
 | `commit-msg` | Conventional Commits format | instant |
-| `pre-commit` | `ruff format`, `ruff check --fix`, trailing whitespace and end-of-file, YAML/TOML validity, large-file guard, private-key and secret detection | seconds |
+| `pre-commit` | `ruff format`, `ruff check --fix`, trailing whitespace and end-of-file, YAML/TOML validity, merge-conflict markers, large-file guard, private-key detection, changelog/manifest consistency, `uv.lock` freshness, `actionlint` on workflow changes | seconds |
 | `pre-push` | `mypy --strict`, `lint-imports` (package and layer contracts), the default `pytest` run (unit and contract tests, offline) | under a minute (target) |
 
 ### 3.2 CI on every push to any branch (GitHub Actions)
@@ -121,7 +133,7 @@ Everything in §3.2, plus:
 |---|---|
 | **Every commit passes** | Any commit of the PR fails the fast checks or the unit tests (`git rebase --exec` over the PR's commits) |
 | Coverage | Line and branch coverage under the thresholds in §5 |
-| Mutation testing (domain and application) | The mutation score drops under the threshold in §5 |
+| Mutation testing (domain and application) | Fewer than 90% of the mutants are killed. Zero mutants passes (nothing to mutate yet) |
 | Changelog | A package's `src/` changed in a `feat`, `fix` or `perf` commit without a line under `## [Unreleased]` in its `CHANGELOG.md` |
 | Version consistency | A manifest version has no matching `CHANGELOG.md` section |
 | Commit messages | Any commit title breaks the convention |
@@ -221,5 +233,13 @@ Further rules:
 - **Warnings are errors** in the test run (`-W error`), so deprecations surface
   immediately.
 
-`mutmut` on Python 3.13 and the exact mutation thresholds are verified in step 0.
-If the tool cannot run reliably, the alternative and the reason are recorded here.
+**How mutation testing is run (verified in step 0, mutmut 3.9 on Python 3.13).**
+`mutmut` runs from `packages/trip-evaluator/` (its configuration is in that
+package's `pyproject.toml`), because it sets up the import path itself only when the
+source sits in `src/`. From the repository root, the tests would import the
+editable install instead of the mutated copy, and every mutant would look
+untested. mutmut 3 mutates code inside functions only, and skips decorated
+functions. The CI gate (`python -m devtools mutation-gate`) scores the output of
+`mutmut results --all true`. Since mutmut exits with code 1 when there is nothing to
+mutate, the CI step accepts that case only together with mutmut's own "no test case
+for any mutant" message and an empty result list.

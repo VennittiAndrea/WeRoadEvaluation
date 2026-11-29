@@ -111,33 +111,44 @@ code is born under the rules (engineering-process.md).
 **Requirements.** NFR-1.2, NFR-1.3, NFR-3.4, NFR-4.2, NFR-4.4, NFR-4.5,
 NFR-8.1, NFR-8.3, NFR-9.1 – NFR-9.3, NFR-9.5 – NFR-9.7.
 
-**Definition of done.**
-- [ ] `uv sync --locked` from a fresh clone creates `.venv` with Python 3.13
-      and installs everything; `uv run pytest` passes; nothing was installed
-      outside the repo except `uv` (and the interpreter, if not kept in-repo).
-- [ ] A commit with a malformed title is rejected by the `commit-msg` hook, and
-      a commit with a lint error by the `pre-commit` hook (tried, then reverted).
+**Definition of done.** Status at the end of the local work (branch
+`chore/workspace-setup`, not yet pushed). The four unticked items need the
+GitHub repository.
+- [x] `uv sync --locked` from a fresh clone creates `.venv` with Python 3.13.18
+      and installs everything; `uv run pytest` passes (96 tests); nothing is
+      installed outside the repo except `uv` and the interpreter in uv's folder
+      (engineering-process.md §1).
+- [x] A malformed commit title is rejected by the `commit-msg` hook and a file with
+      a lint error by the `pre-commit` hook (both run through `pre-commit`; the
+      hooks themselves are installed by the user, engineering-process.md §1).
 - [ ] A test PR containing one deliberately failing intermediate commit is
       blocked by the per-commit check, even though its final commit is green.
 - [ ] A PR changing a package's `src/` in a `feat` commit without a changelog
-      line is blocked.
+      line is blocked. (The rule itself is tested locally against real git
+      repositories in `tools/tests/test_commits.py`.)
 - [ ] The release workflow, run on a test tag, builds the wheel and sdist and
       creates a GitHub Release with the changelog section as notes. The test
       release is then deleted.
-- [ ] `mutmut` runs on Python 3.13 on a sample module, or the alternative is
-      recorded in engineering-process.md §5.
-- [ ] `uv run --package <pkg> pytest packages/<pkg>` passes for each package on
+- [x] `mutmut` runs on Python 3.13: on the retention module it generated 7
+      mutants; the one survivor revealed a missing boundary test, now added. How
+      it must be run is recorded in engineering-process.md §5.
+- [x] `uv run --package <pkg> pytest packages/<pkg>` passes for each package on
       its own.
-- [ ] Adding `import trip_evaluator` inside `weroad_catalog` makes
-      `lint-imports` fail. Adding `import httpx` inside `trip_evaluator.domain`
-      makes it fail too. Both were tried, then reverted.
+- [x] Adding `import trip_evaluator` inside `weroad_catalog` makes
+      `lint-imports` fail, and so does adding `import httpx` inside
+      `trip_evaluator.domain`. Both were tried, then reverted.
 - [ ] CI runs on push and is green.
-- [ ] The version/changelog check fails when a manifest version has no changelog
-      section (tried, then reverted).
-- [ ] Logging tests: a record emitted inside a context carries `run_id` and
+- [x] The changelog check fails when a manifest version is older than the
+      latest release or a section heading is malformed, and the release check
+      fails when the tagged version has no changelog section. (Rule refined in
+      step 0: during development the manifest holds the *upcoming* version, which
+      has no section until the release commit adds it.)
+- [x] Logging tests: a record emitted inside a context carries `run_id` and
       `stage`, including from inside an `asyncio` task; the file handler writes one
       valid JSON object per line; a value registered as secret never appears in
-      either output; files older than the retention age are deleted.
+      either output; files older than the retention age are deleted, and a file
+      exactly at the limit is kept.
+- [x] Every workflow passes `actionlint` (with `shellcheck` on `run:` blocks).
 
 ---
 
