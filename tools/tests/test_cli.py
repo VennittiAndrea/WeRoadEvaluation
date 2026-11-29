@@ -1,3 +1,4 @@
+import io
 import subprocess
 from pathlib import Path
 
@@ -106,3 +107,29 @@ def test_release_notes_fails_for_an_inconsistent_tag(
     _package(tmp_path, "pkg-a", "0.1.0", GOOD_CHANGELOG)
     assert main(["release-notes", "--root", str(tmp_path), "pkg-a-v0.2.0"]) == 1
     assert "tag version 0.2.0 differs from the manifest 0.1.0" in capsys.readouterr().err
+
+
+def test_mutation_gate_passes_at_or_above_the_threshold(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("    a: killed\n    b: killed\n    c: survived\n"))
+    assert main(["mutation-gate", "--threshold", "66"]) == 0
+    assert "2/3 mutants killed (66.7%)" in capsys.readouterr().out
+
+
+def test_mutation_gate_fails_below_the_threshold_and_lists_the_gaps(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("    a: killed\n    c: survived\n"))
+    assert main(["mutation-gate", "--threshold", "90"]) == 1
+    captured = capsys.readouterr()
+    assert "1/2 mutants killed (50.0%)" in captured.out
+    assert "c: survived" in captured.err
+
+
+def test_mutation_gate_passes_when_there_is_nothing_to_mutate(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(""))
+    assert main(["mutation-gate", "--threshold", "90"]) == 0
+    assert "no mutants" in capsys.readouterr().out
