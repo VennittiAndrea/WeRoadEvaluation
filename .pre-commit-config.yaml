@@ -1,0 +1,76 @@
+# Git hooks: see docs/structure/engineering-process.md §3.1.
+# Install once per clone: uv run pre-commit install --install-hooks
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+
+  # Local hooks run the tools locked in uv.lock, so their versions match CI.
+  - repo: local
+    hooks:
+      - id: commit-title
+        name: commit title (Conventional Commits)
+        entry: env PYTHONPATH=tools uv run python -m devtools check-commit-msg --allow-fixup
+        language: system
+        stages: [commit-msg]
+
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+
+      - id: changelogs
+        name: changelogs consistent with manifests
+        entry: env PYTHONPATH=tools uv run python -m devtools check-changelogs
+        language: system
+        pass_filenames: false
+        files: ^packages/[^/]+/(pyproject\.toml|CHANGELOG\.md)$
+
+      - id: lock-fresh
+        name: uv.lock up to date
+        entry: uv lock --check
+        language: system
+        pass_filenames: false
+        files: (^|/)pyproject\.toml$|^uv\.lock$
+
+      - id: mypy
+        name: mypy --strict
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        types: [python]
+        stages: [pre-push]
+
+      - id: import-contracts
+        name: import contracts
+        entry: uv run lint-imports
+        language: system
+        pass_filenames: false
+        types: [python]
+        stages: [pre-push]
+
+      - id: tests
+        name: tests (offline)
+        entry: uv run pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
