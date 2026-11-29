@@ -106,3 +106,9 @@ def test_release_notes_for_an_empty_section_raise() -> None:
     text = "# Changelog\n\n## [Unreleased]\n\n## [0.1.0] - 2026-12-01\n\n"
     with pytest.raises(ChangelogError, match=r"section 0\.1\.0 is empty"):
         release_notes(text, "0.1.0")
+
+
+def test_a_manifest_version_that_is_not_semver_is_an_error() -> None:
+    assert check_changelog(VALID, manifest_version="1.0") == [
+        "manifest version '1.0' is not MAJOR.MINOR.PATCH"
+    ]
