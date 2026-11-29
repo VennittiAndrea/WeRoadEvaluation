@@ -1,0 +1,156 @@
+# Checks on every push, the gate on pull requests to main, and on-demand live tests.
+# See docs/structure/engineering-process.md §3.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Also run the live tests against the real external services
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: tools
+
+jobs:
+  checks:
+    name: Lint, types, contracts, tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - name: Install the locked environment
+        run: uv sync --locked
+      - name: Lock file up to date
+        run: uv lock --check
+      - name: Lint
+        run: uv run ruff check --output-format=github .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Types
+        run: uv run mypy
+      - name: Import contracts
+        run: uv run lint-imports
+      - name: Workflows
+        run: uv run actionlint -no-color
+      - name: Changelogs consistent with manifests
+        run: uv run python -m devtools check-changelogs
+      - name: Tests with coverage (90% overall)
+        run: uv run pytest --cov --cov-report=term-missing
+      - name: Coverage of the business layers (95%)
+        run: >-
+          uv run coverage report --fail-under=95
+          --include='packages/trip-evaluator/src/trip_evaluator/domain/*,packages/trip-evaluator/src/trip_evaluator/application/*'
+
+  package-tests:
+    name: Tests of ${{ matrix.package }} alone
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [weroad-catalog, flight-search, trip-evaluator]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - name: Only this package and its declared dependencies
+        run: uv run --locked --package ${{ matrix.package }} pytest packages/${{ matrix.package }}
+
+  security:
+    name: Dependency audit and secret scan
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Known vulnerabilities in the locked dependencies
+        run: uv run pip-audit --skip-editable
+      - name: Secrets in the history
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  commits:
+    name: Every commit passes on its own
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Commit titles and changelog lines
+        run: >-
+          uv run python -m devtools check-commits
+          ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }}
+      - name: Replay each commit onto main and check it, as rebase-merge will land it
+        run: >-
+          git -c user.name=ci -c user.email=ci@example.invalid
+          rebase --exec 'uv sync --locked --quiet && uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run lint-imports && uv run pytest -q -p no:cacheprovider'
+          ${{ github.event.pull_request.base.sha }}
+
+  mutation:
+    name: Mutation testing (90% killed)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: packages/trip-evaluator
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Run mutmut and apply the gate
+        env:
+          PYTHONPATH: ../../tools
+        run: |
+          set +e
+          uv run mutmut run > mutmut.log 2>&1
+          status=$?
+          set -e
+          uv run mutmut results --all true > results.txt
+          # mutmut exits 1 when there is nothing to mutate; any other failure is real.
+          if [ "$status" -ne 0 ] && { [ -s results.txt ] || ! grep -q "could not find any test case for any mutant" mutmut.log; }; then
+            cat mutmut.log
+            exit "$status"
+          fi
+          uv run python -m devtools mutation-gate --threshold 90 < results.txt
+
+  live:
+    name: Live tests against the real services
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Live tests (exit code 5 means none are defined yet)
+        run: uv run pytest -m live || [ $? -eq 5 ]
