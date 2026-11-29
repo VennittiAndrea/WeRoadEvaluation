@@ -7,6 +7,7 @@ from pathlib import Path
 
 from devtools.changelog import check_changelog
 from devtools.commits import check_commit_title, commit_titles, missing_changelog_entries
+from devtools.mutation import parse_mutmut_results
 from devtools.release import ReleaseError, find_packages, verify_release
 
 
@@ -56,6 +57,18 @@ def _release_notes(args: argparse.Namespace) -> int:
     return 0
 
 
+def _mutation_gate(args: argparse.Namespace) -> int:
+    report = parse_mutmut_results(sys.stdin.read())
+    if report.total == 0:
+        print("no mutants: nothing to mutate yet")  # noqa: T201 - the summary is the output
+        return 0
+    print(  # noqa: T201 - the summary is the output
+        f"{report.killed}/{report.total} mutants killed ({report.score:.1f}%), "
+        f"threshold {args.threshold}%"
+    )
+    return _report(report.not_killed) if report.score < args.threshold else 0
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="devtools", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -79,6 +92,11 @@ def _parser() -> argparse.ArgumentParser:
     notes.add_argument("--root", type=Path, default=Path())
     notes.add_argument("tag")
     notes.set_defaults(handler=_release_notes)
+    gate = commands.add_parser(
+        "mutation-gate", help="score 'mutmut results --all true' read from stdin"
+    )
+    gate.add_argument("--threshold", type=float, required=True, help="minimum %% killed")
+    gate.set_defaults(handler=_mutation_gate)
     return parser
 
 

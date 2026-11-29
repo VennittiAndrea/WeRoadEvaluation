@@ -16,3 +16,16 @@ dev = ["pytest>=9.2.0"]
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
+
+# Mutation testing (engineering-process.md §5). mutmut runs from this folder, where
+# the source sits in src/ as it expects. Only the layers holding business rules are
+# mutated.
+[tool.mutmut]
+source_paths = ["src/"]
+do_not_mutate = [
+    "src/trip_evaluator/adapters/*",
+    "src/trip_evaluator/entrypoints/*",
+    "src/trip_evaluator/__init__.py",
+]
+pytest_add_cli_args_test_selection = ["tests/"]
+also_copy = ["tests/"]
