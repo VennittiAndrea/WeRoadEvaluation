@@ -400,6 +400,16 @@ name = "flight-search"
 version = "0.1.0"
 source = { editable = "packages/flight-search" }
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+
 [[package]]
 name = "grimp"
 version = "3.20"
@@ -1420,11 +1430,19 @@ dependencies = [
     { name = "weroad-catalog" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "flight-search", editable = "packages/flight-search" },
     { name = "weroad-catalog", editable = "packages/weroad-catalog" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "typing-extensions"
@@ -1464,6 +1482,16 @@ wheels = [
 name = "weroad-catalog"
 version = "0.1.0"
 source = { editable = "packages/weroad-catalog" }
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "weroad-evaluation-workspace"
