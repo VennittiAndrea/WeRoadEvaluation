@@ -19,3 +19,6 @@ All notable changes to `trip-evaluator` are documented here. The format follows
   `AgeBracket`, `SalesStatus`, `Coordinator`, and `Unrecognized` for source
   values outside the known vocabulary.
 - Domain entities `Trip`, `Departure` and `Traveller`.
+- Selection criteria framework: `Criterion` over a departure or a trip, its
+  `Verdict` with the `RunWarning`s of a kept subject, the `AllOf` combinator
+  and the `CatalogQueryHint` that narrows the catalogue download.
