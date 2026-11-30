@@ -11,7 +11,10 @@ weroad-catalog = { workspace = true }
 flight-search = { workspace = true }
 
 [dependency-groups]
-dev = ["pytest>=9.2.0"]
+dev = [
+    "hypothesis>=6.170.24",
+    "pytest>=9.2.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
