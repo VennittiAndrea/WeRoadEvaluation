@@ -60,6 +60,7 @@ ban-relative-imports = "all"
 
 [tool.mypy]
 files = ["packages", "tools"]
+exclude = ["/mutants/"]  # mutmut's working copy duplicates every module
 strict = true
 python_version = "3.13"
 warn_unreachable = true
@@ -71,6 +72,8 @@ enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 minversion = "8.0"
 testpaths = ["packages", "tools/tests"]
 pythonpath = ["tools"]
+# pytest's defaults plus mutmut's working copy, which holds a second set of tests.
+norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}", "mutants"]
 addopts = [
     "--import-mode=importlib",
     "--strict-markers",
