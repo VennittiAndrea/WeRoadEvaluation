@@ -18,3 +18,4 @@ All notable changes to `trip-evaluator` are documented here. The format follows
   `AirportCode`, `TripSlug`, `MoneyPot`, `MeetingInfo` with its `TimeSource`,
   `AgeBracket`, `SalesStatus`, `Coordinator`, and `Unrecognized` for source
   values outside the known vocabulary.
+- Domain entities `Trip`, `Departure` and `Traveller`.
