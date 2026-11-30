@@ -125,10 +125,14 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
-      - run: uv sync --locked
+      - name: Install the whole workspace (mutmut is a root dev dependency)
+        working-directory: .
+        run: uv sync --locked
       - name: Run mutmut and apply the gate
         env:
           PYTHONPATH: ../../tools
+          # Inside a member folder, uv would re-sync to that member's dependencies only.
+          UV_NO_SYNC: "1"
         run: |
           set +e
           uv run mutmut run > mutmut.log 2>&1
