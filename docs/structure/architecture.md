@@ -90,7 +90,7 @@ graph TD
 
 | Layer | Contains | May import |
 |---|---|---|
-| `domain` | `Trip`, `Departure`, `Traveller`, `Money`, `Place`, `MoneyPot`, `MeetingInfo`, `AgeBracket`, `Coordinator`, `FlightLeg`; the selection criteria; the flight selection policy (which day) and the flight ranking (price + value of time) | The standard library only |
+| `domain` | `Trip`, `Departure`, `Traveller`, `Money`, `Percentage`, `Place`, `MoneyPot`, `MeetingInfo`, `AgeBracket`, `Coordinator`, `RunWarning`, `FlightLeg`; the selection criteria; the flight selection policy (which day) and the flight ranking (price + value of time) | The standard library only |
 | `application` | The use cases (`SearchTrips`, `PriceFlights`, `EvaluateTrips`); the ports (`typing.Protocol`); the `TripEvaluator` facade with its job contract (start, progress events, result, cancel); result models | `domain` |
 | `adapters` | `weroad/` (maps `weroad_catalog` models to the domain, extracts text), `flights/` (wraps `flight_search`), `reporting/` (CSV and later JSON writers), `config/` (YAML → validated settings), `cache/` | `application`, `domain`, the two libraries, third-party I/O libraries |
 | `entrypoints` | `cli` (Typer) and `bootstrap.build_evaluator(settings)`, the composition root | Everything below |
@@ -155,9 +155,10 @@ sequenceDiagram
     TE->>ST: run(criteria)
     ST->>CAT: departures(hint from criteria)
     CAT-->>ST: departures (pre-filtered by server)
-    ST->>ST: criteria.matches(departure), authoritative
-    ST->>CAT: trip(slug), once per trip, cached
+    ST->>ST: departure criteria evaluate(departure), authoritative
+    ST->>CAT: trip(slug), once per kept trip, cached
     CAT-->>ST: Trip (cassa comune, meeting, airports, place)
+    ST->>ST: trip criteria evaluate(trip), such as place
     ST-->>TE: selected departures + warnings
     TE->>PF: run(selected, origins, N, policy)
     PF->>FQ: search(leg), de-duplicated, cached
@@ -174,8 +175,10 @@ sequenceDiagram
    example `discounted=True`. The WeRoad adapter translates the hint into the
    `POST /tours` body. A hint field that the server is not known to support is
    simply not sent.
-3. Every departure is checked by the domain criteria (FR-2.7), then enriched with
-   its trip's details, fetched once per trip slug (FR-3.5).
+3. Every departure is checked by the departure criteria (FR-2.7). Only the trips
+   of the departures they keep are fetched, once per trip slug (FR-3.5), and checked
+   by the trip criteria, which need the trip details (the place). A criterion
+   returns a `Verdict`: kept or not, plus the warnings of a kept subject.
 4. `PriceFlights` builds the outbound and return legs for each origin in priority
    order and asks `FlightQuotes`. The domain `FlightSelectionPolicy` decides which
    days are valid (same day first, shifted day as fallback, assumed meeting time
@@ -197,7 +200,7 @@ persistent store can replace when the API needs to survive restarts.
 
 | To add | You write | You touch |
 |---|---|---|
-| A selection criterion | A `Criterion` subclass in `domain/criteria/` with `matches(departure, trip)` and optionally `hint()` | One registry entry mapping its config key to the class |
+| A selection criterion | A `Criterion[Departure]` or `Criterion[Trip]` subclass in `domain/criteria/` with `evaluate(subject) -> Verdict` and optionally `hint()` | One entry in `DEPARTURE_CRITERIA` or `TRIP_CRITERIA` (`domain/criteria/registry.py`) mapping its config key to the class |
 | A trip source | An adapter implementing `TripCatalog` | `bootstrap` |
 | A flight provider (SerpApi, Duffel) | A `FlightProvider` in `flight_search` | The provider registry, and its config key |
 | An output format (JSON, Excel) | A `ReportWriter` | The writer registry |
@@ -205,10 +208,14 @@ persistent store can replace when the API needs to survive restarts.
 | An AI agent | The `trip-agents` package | Nothing in `trip-evaluator` |
 
 Criteria are combined with the **Specification pattern**: each criterion is a
-small object with a `matches` predicate, and `AllOf(criteria)` is itself a
-criterion. A new rule is therefore a new class, and the existing rules and the
-use cases do not change (FR-2.8). Selection uses a registry keyed by the YAML
-section name, not an `if` chain.
+small object with an `evaluate` method returning a `Verdict`, and
+`AllOf(criteria)` is itself a criterion. A new rule is therefore a new class, and
+the existing rules and the use cases do not change (FR-2.8). Selection uses a
+registry keyed by the YAML section name, not an `if` chain. A criterion judges
+either a departure or a trip: the WeRoad listing gives each departure's dates,
+price, discount, status and age bracket, while the destination is only in the
+trip details, so departure criteria run first and trip details are fetched only
+for the departures they keep.
 
 ## 7. AI agents: not now, ready for later
 
@@ -243,7 +250,7 @@ The `import-linter` contract that forbids LLM libraries in `domain` and
 | Flight provider failure | Same as above, with the provider error in the warning |
 
 Errors are typed exceptions inside each package. They are converted into
-`Warning` values at the use-case boundary, and these warnings travel with the
+`RunWarning` values at the use-case boundary, and these warnings travel with the
 result instead of being logged and forgotten. The run summary lists them
 (FR-5.4).
 

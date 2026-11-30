@@ -165,30 +165,54 @@ criteria framework with its first rule.
 - Entities: `Trip` (slug, title, days, place, money pot, meeting info, airports,
   link), `Departure` (id, trip slug, dates, price, base price, discount %,
   promotion label, sales status, age bracket, coordinator) and `Traveller` (age).
-- The `Criterion` protocol with `matches(departure, trip)` and
-  `hint() -> CatalogQueryHint`, the `AllOf` combinator, and a registry keyed by
-  config name.
+- The `Criterion[S]` base, judging a departure or a trip, with
+  `evaluate(subject) -> Verdict` and `hint() -> CatalogQueryHint`, the `AllOf`
+  combinator, and a registry keyed by config name.
 - `MinDiscount(min_percent)`, inclusive (FR-2.1).
 - The always-applied rules: `AgeFits(traveller)` (FR-2.9) and
   `BookableStatus(include)` (FR-1.2).
-- `Warning` value type (stage, subject, message).
+- `RunWarning` value type (stage, subject, message).
 
 **Out of scope.** All I/O, the other optional criteria (step 5).
 
 **Requirements.** FR-1.2, FR-2.1, FR-2.6 – FR-2.9, NFR-6.1, NFR-6.2.
 
 **Definition of done.**
-- [ ] The domain imports only the standard library (contract green).
-- [ ] `MinDiscount` tests cover: no discount, below, equal, above, 0% and 100%
+- [x] The domain imports only the standard library (contract green). Beyond the
+      import contract, which lists forbidden libraries,
+      `tests/domain/test_domain_imports.py` checks every domain import against
+      `sys.stdlib_module_names`; an injected `import yaml` made it fail.
+- [x] `MinDiscount` tests cover: no discount, below, equal, above, 0% and 100%
       thresholds, and an invalid threshold (rejected at construction).
-- [ ] `AgeFits` tests cover: inside, both bounds (age 25 fits `18-25` and
+- [x] `AgeFits` tests cover: inside, both bounds (age 25 fits `18-25` and
       `25-35`), outside, no bracket (fits), and an unknown format (fits, with a
       warning). `BookableStatus` tests cover each known status and an unknown
       one (kept, with a warning).
-- [ ] Property tests (`hypothesis`): `AllOf([])` matches everything; `AllOf` is
-      order-independent; `AllOf([c])` behaves like `c`.
-- [ ] `Money` refuses arithmetic across currencies, and no `float` reaches it.
-- [ ] Domain coverage ≥ 95%.
+- [x] Property tests (`hypothesis`): `AllOf([])` matches everything; `AllOf` is
+      order-independent; `AllOf([c])` behaves like `c`. Also: nesting `AllOf`
+      changes nothing, hints combine commutatively and associatively, and each
+      rule matches exactly the inputs its definition says.
+- [x] `Money` refuses arithmetic across currencies, and no `float` reaches it.
+- [x] Domain coverage ≥ 95%: 100% of lines and branches; mutation score 100%
+      (380 of 380 mutants killed); the domain tests pass 10 runs in a row.
+
+**Deviations from the plan (2026-11-30).**
+- *Criteria judge a departure or a trip, not both.* The plan had
+  `matches(departure, trip)`, but the catalogue listing does not carry the
+  destination: only the trip details do. With one signature, every trip would
+  have to be fetched before any filtering. `Criterion[S]` is generic instead:
+  departure criteria run on the listing, and only the trips of the departures
+  they keep are fetched and judged by the trip criteria (so far only place, step
+  5). The registry holds the two kinds in `DEPARTURE_CRITERIA` and
+  `TRIP_CRITERIA`.
+- *`evaluate` returns a `Verdict`, not a bool,* so that a rule can keep a
+  departure *and* flag it (an unknown age bracket or status), as FR-1.2 and
+  FR-2.9 require. A rejection carries no warnings.
+- *`RunWarning`, not `Warning`:* `Warning` is a Python built-in.
+- *`Percentage` value object added,* for the departure's discount; the same range
+  check validates `MinDiscount.min_percent`, with the error text FR-6.2 shows.
+- *Criterion fields are named like their YAML keys* (`min_percent`), so the
+  configuration step can build a criterion from its section directly.
 
 ---
 
@@ -247,7 +271,7 @@ fields.
   it also extracts free-departure text for the last day when present. The
   2026-11-29 sample (356/357 stated, data-sources.md §1.2) is the baseline.
 - Coordinator mapping from the departure record (FR-3.6).
-- Extraction failures become `Warning`s (FR-3.4).
+- Extraction failures become `RunWarning`s (FR-3.4).
 - A **corpus test**: fetch the detail of every trip once (live, on demand), run
   both extractors, and report the success rate and the failing texts. The
   failing texts are added as fixtures and fixed by TDD.

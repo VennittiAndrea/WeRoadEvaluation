@@ -47,6 +47,8 @@ in the domain and WeRoad's only inside the WeRoad adapter and client.
 | **Adapter** | Code that implements a port with a real technology (WeRoad API, Google Flights, CSV). |
 | **Use case** | One thing the application does for its user (`SearchTrips`, `PriceFlights`, `EvaluateTrips`). |
 | **Facade** | `TripEvaluator`, the single public entry to all use cases, shared by the CLI, the future API and any future agent. |
-| **Criterion** | One selection rule (discount, price, days, period, place); criteria combine with AND. |
+| **Criterion** | One selection rule (discount, price, days, period, place); criteria combine with AND. A *departure criterion* judges what the catalogue listing gives; a *trip criterion* needs the trip details (the place). |
+| **Verdict** | A criterion's answer about one departure or trip: kept or not, plus the warnings of a kept one. |
+| **Run warning** | Something the user should know about one departure or trip (an unknown status, a value not found in the text). It travels with the result to the report, instead of being only logged. |
 | **Server hint** | The part of a criterion that can be sent to WeRoad's search to download fewer pages. Never trusted for correctness: our criteria always re-check. |
 | **Composition root** | `bootstrap`: the one place that chooses the adapters and wires them to the ports. |

@@ -232,6 +232,12 @@ Further rules:
   have names that say what they represent.
 - **Warnings are errors** in the test run (`-W error`), so deprecations surface
   immediately.
+- **Property tests are module-level functions,** not methods of a test class.
+  Hypothesis rejects a test method whose class is created again when the suite
+  reruns in the same process, which both `mutmut` and `pytest --count` do.
+- **Error tests check the whole message,** not one word of it. Validation messages
+  reach the user (FR-6.2); in step 1, mutants that garbled a field name in a
+  message survived until the tests matched the full text.
 
 **How mutation testing is run (verified in step 0, mutmut 3.9 on Python 3.13).**
 `mutmut` runs from `packages/trip-evaluator/` (its configuration is in that
