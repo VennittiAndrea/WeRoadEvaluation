@@ -3,10 +3,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
-from trip_evaluator.domain._checks import require_decimal
-
-_MIN = Decimal(0)
-_MAX = Decimal(100)
+from trip_evaluator.domain._checks import require_percentage
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -21,10 +18,7 @@ class Percentage:
 
     def __post_init__(self) -> None:
         """Reject floats and values outside 0-100."""
-        require_decimal(self.value, "percentage")
-        if not (self.value.is_finite() and _MIN <= self.value <= _MAX):
-            msg = f"percentage must be between 0 and 100, got {self.value}"
-            raise ValueError(msg)
+        require_percentage(self.value, "percentage")
 
     def __str__(self) -> str:
         """Format as `12.5%`."""

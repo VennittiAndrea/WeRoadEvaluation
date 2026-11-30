@@ -4,12 +4,24 @@ import re
 from datetime import date, datetime, time
 from decimal import Decimal
 
+_NO_PERCENT = Decimal(0)
+_FULL_PERCENT = Decimal(100)
 
-def require_decimal(value: object, name: str) -> None:
-    """Raise `TypeError` unless `value` is a `Decimal` (floats never carry money)."""
+
+def require_decimal(value: object, name: str) -> Decimal:
+    """Return `value`, raising `TypeError` unless it is a `Decimal` (floats never carry money)."""
     if not isinstance(value, Decimal):
         msg = f"{name} must be a Decimal, not {type(value).__name__}"
         raise TypeError(msg)
+    return value
+
+
+def require_percentage(value: object, name: str) -> None:
+    """Raise unless `value` is a `Decimal` from 0 to 100 inclusive."""
+    percent = require_decimal(value, name)
+    if not (percent.is_finite() and _NO_PERCENT <= percent <= _FULL_PERCENT):
+        msg = f"{name} must be between 0 and 100, got {percent}"
+        raise ValueError(msg)
 
 
 def require_int(value: object, name: str) -> None:

@@ -22,3 +22,5 @@ All notable changes to `trip-evaluator` are documented here. The format follows
 - Selection criteria framework: `Criterion` over a departure or a trip, its
   `Verdict` with the `RunWarning`s of a kept subject, the `AllOf` combinator
   and the `CatalogQueryHint` that narrows the catalogue download.
+- `MinDiscount` criterion (FR-2.1): keeps departures discounted by at least
+  `min_percent`, inclusive; registered under the configuration key `discount`.
