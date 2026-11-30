@@ -137,7 +137,11 @@ GitHub repository.
 - [x] Adding `import trip_evaluator` inside `weroad_catalog` makes
       `lint-imports` fail, and so does adding `import httpx` inside
       `trip_evaluator.domain`. Both were tried, then reverted.
-- [ ] CI runs on push and is green.
+- [x] CI runs on push and is green (pull request #1, 2026-11-30). The first runs
+      found two faults, both fixed: `astral-sh/setup-uv` publishes no `v10` tag, so
+      it is pinned to `v10.4.0`, and the mutation job must install the whole
+      workspace from the repository root, or mutmut is missing. The per-commit
+      replay passed on every commit.
 - [x] The changelog check fails when a manifest version is older than the
       latest release or a section heading is malformed, and the release check
       fails when the tagged version has no changelog section. (Rule refined in
