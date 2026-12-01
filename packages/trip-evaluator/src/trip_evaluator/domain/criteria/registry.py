@@ -1,22 +1,36 @@
-"""The optional criteria, keyed by their section name under `criteria:` (FR-2.8, FR-6.1).
+"""The criteria, keyed by their section name under `criteria:` (FR-2.8, FR-6.1).
 
-Each entry builds its criterion from the section's keys, so adding a criterion
-means one new class and one entry here. Departure and trip criteria are kept
-apart because they run at different points of the selection.
+Adding a criterion means one new class and one entry here. Departure and trip
+criteria are kept apart because they run at different points of the selection.
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Final
 
+from trip_evaluator.domain.criteria.always_applied import BookableStatus
 from trip_evaluator.domain.criteria.discount import MinDiscount
-from trip_evaluator.domain.criteria.framework import Criterion
+from trip_evaluator.domain.criteria.sections import (
+    CriterionEntry,
+    Parameter,
+    percentage,
+    sales_statuses,
+)
 from trip_evaluator.domain.entities import Departure, Trip
 
-DEPARTURE_CRITERIA: Final[Mapping[str, Callable[..., Criterion[Departure]]]] = MappingProxyType(
-    {"discount": MinDiscount}
+DEPARTURE_CRITERIA: Final[Mapping[str, CriterionEntry[Departure]]] = MappingProxyType(
+    {"discount": CriterionEntry(MinDiscount, {"min_percent": Parameter(percentage)})}
 )
-"""Criteria judged on the catalogue listing, before trip details are fetched."""
+"""Optional criteria judged on the catalogue listing, before trip details are fetched."""
 
-TRIP_CRITERIA: Final[Mapping[str, Callable[..., Criterion[Trip]]]] = MappingProxyType({})
-"""Criteria that need the trip details."""
+TRIP_CRITERIA: Final[Mapping[str, CriterionEntry[Trip]]] = MappingProxyType({})
+"""Optional criteria that need the trip details."""
+
+ALWAYS_APPLIED_CRITERIA: Final[Mapping[str, CriterionEntry[Departure]]] = MappingProxyType(
+    {
+        "sales_status": CriterionEntry(
+            BookableStatus, {"include": Parameter(sales_statuses, required=False)}
+        )
+    }
+)
+"""Criteria applied to every selection: built from their section, or from `{}` without one."""

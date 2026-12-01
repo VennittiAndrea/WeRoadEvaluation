@@ -27,6 +27,9 @@ All notable changes to `trip-evaluator` are documented here. The format follows
   and the `CatalogQueryHint` that narrows the catalogue download.
 - `MinDiscount` criterion (FR-2.1): keeps departures discounted by at least
   `min_percent`, inclusive; registered under the configuration key `discount`.
+- Criteria registries keyed by their section under `criteria:`. Each entry
+  declares its parameters and converts the raw YAML values (`discount`,
+  `sales_status`); errors name the key, as in `min_percent: required`.
 - Rules applied to every selection: `AgeFits` (FR-2.9), the traveller's age
   within the departure's bracket, bounds included, and `BookableStatus`
   (FR-1.2), every sales status except `WAITING_LIST` by default, its

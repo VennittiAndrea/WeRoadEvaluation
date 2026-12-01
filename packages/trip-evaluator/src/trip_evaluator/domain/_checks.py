@@ -17,10 +17,15 @@ def require_decimal(value: object, name: str) -> Decimal:
     return value
 
 
+def is_percentage(value: Decimal) -> bool:
+    """Return whether `value` is finite and from 0 to 100 inclusive."""
+    return value.is_finite() and _NO_PERCENT <= value <= _FULL_PERCENT
+
+
 def require_percentage(value: object, name: str) -> None:
     """Raise unless `value` is a `Decimal` from 0 to 100 inclusive."""
     percent = require_decimal(value, name)
-    if not (percent.is_finite() and _NO_PERCENT <= percent <= _FULL_PERCENT):
+    if not is_percentage(percent):
         msg = f"{name} must be between 0 and 100, got {percent}"
         raise ValueError(msg)
 
