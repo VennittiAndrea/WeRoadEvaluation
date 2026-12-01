@@ -21,7 +21,7 @@ from trip_evaluator.domain.money import Money
 
 _COUNTRY_CODE = re.compile(r"[A-Z]{2}")
 _AIRPORT_CODE = re.compile(r"[A-Z]{3}")
-_TRIP_SLUG = re.compile(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
+_TRIP_SLUG = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?")
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,7 +96,8 @@ class TripSlug:
     """The identifier of a trip in weroad.it URLs, such as `Brasile-Backpack-Salvador-Rio`.
 
     Attributes:
-        value: Letters and digits in groups joined by single hyphens.
+        value: Letters, digits and hyphens, starting and ending with a letter or digit.
+            WeRoad slugs can hold two hyphens in a row.
     """
 
     value: str
@@ -104,7 +105,10 @@ class TripSlug:
     def __post_init__(self) -> None:
         """Reject anything that cannot be a URL path segment of this form."""
         require_match(
-            _TRIP_SLUG, self.value, "trip slug", "letters and digits joined by single hyphens"
+            _TRIP_SLUG,
+            self.value,
+            "trip slug",
+            "letters, digits and hyphens, starting and ending with a letter or digit",
         )
 
     def __str__(self) -> str:

@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
 
@@ -104,13 +105,25 @@ class TestAirportCode:
 
 
 class TestTripSlug:
-    @pytest.mark.parametrize("slug", ["Brasile-Backpack-Salvador-Rio", "peru", "Tour-2027"])
+    @pytest.mark.parametrize(
+        "slug",
+        [
+            "Brasile-Backpack-Salvador-Rio",
+            "peru",
+            "Tour-2027",
+            "namibia-zimbabwe-botswana--weroadx",  # a real slug seen on 2026-11-29
+        ],
+    )
     def test_keeps_a_weroad_slug(self, slug: str) -> None:
         assert str(TripSlug(slug)) == slug
 
-    @pytest.mark.parametrize("slug", ["", "-peru", "peru-", "pe--ru", "perù", "pe ru", "pe/ru"])
+    @pytest.mark.parametrize("slug", ["", "-", "-peru", "peru-", "perù", "pe ru", "pe/ru"])
     def test_rejects_a_malformed_slug(self, slug: str) -> None:
-        with pytest.raises(ValueError, match=r"^trip slug must be letters and digits"):
+        message = (
+            "trip slug must be letters, digits and hyphens, starting and ending with a "
+            f"letter or digit, got {slug!r}"
+        )
+        with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
             TripSlug(slug)
 
 
