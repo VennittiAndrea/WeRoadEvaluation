@@ -35,3 +35,6 @@ All notable changes to `trip-evaluator` are documented here. The format follows
   (FR-1.2), every sales status except `WAITING_LIST` by default, its
   include-list a frozenset of `SalesStatus`. An age
   bracket or status not recognised keeps the departure with a warning.
+- `VocabularyTally`: counts the sales statuses and age brackets WeRoad sends that
+  this version does not know, over every listed departure, so the run summary
+  names them even when other rules reject those departures.

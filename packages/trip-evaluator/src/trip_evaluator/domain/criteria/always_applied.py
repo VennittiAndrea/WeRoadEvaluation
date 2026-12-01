@@ -7,6 +7,7 @@ from trip_evaluator.domain.criteria.framework import ACCEPTED, REJECTED, Criteri
 from trip_evaluator.domain.diagnostics import RunWarning, Stage
 from trip_evaluator.domain.entities import Departure, Traveller
 from trip_evaluator.domain.values import SalesStatus, Unrecognized
+from trip_evaluator.domain.vocabulary import AGE_BRACKET, SALES_STATUS
 
 DEFAULT_BOOKABLE_STATUSES = frozenset(
     {SalesStatus.PLANNED, SalesStatus.CONFIRMED, SalesStatus.ALMOST_FULL}
@@ -42,7 +43,7 @@ class AgeFits(Criterion[Departure]):
         if bracket is None:
             return ACCEPTED
         if isinstance(bracket, Unrecognized):
-            return _kept_unrecognized(subject, "age bracket", bracket)
+            return _kept_unrecognized(subject, AGE_BRACKET, bracket)
         return ACCEPTED if bracket.contains(self.traveller.age) else REJECTED
 
 
@@ -71,5 +72,5 @@ class BookableStatus(Criterion[Departure]):
         """Keep the departure if its status is included."""
         status = subject.sales_status
         if isinstance(status, Unrecognized):
-            return _kept_unrecognized(subject, "sales status", status)
+            return _kept_unrecognized(subject, SALES_STATUS, status)
         return ACCEPTED if status in self.include else REJECTED

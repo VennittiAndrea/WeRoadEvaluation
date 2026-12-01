@@ -22,7 +22,8 @@ class RunWarning:
 
     Attributes:
         stage: The stage that raised it.
-        subject: What it is about: a departure id or a trip slug.
+        subject: What it is about: a departure id, a trip slug, or `catalogue`
+            for the catalogue as a whole.
         message: What happened, for the user.
     """
 
