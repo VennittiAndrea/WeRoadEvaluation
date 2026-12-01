@@ -13,7 +13,8 @@ All notable changes to `trip-evaluator` are documented here. The format follows
   with run and stage context that follows asyncio tasks, secret masking and
   30-day retention of old run logs.
 - Domain `Money` (exact `Decimal` amount with an ISO 4217 currency, no
-  arithmetic or comparison across currencies) and `Percentage` (0-100).
+  arithmetic or comparison across currencies) and `Percentage` (0-100), both
+  printed in plain notation (`1000 EUR`, never `1E+3 EUR`).
 - Domain value objects for trips and departures: `DateRange`, `Place`,
   `AirportCode`, `TripSlug` (consecutive hyphens included, as WeRoad writes them), `MoneyPot`, `MeetingInfo` with its `TimeSource`,
   `AgeBracket`, `SalesStatus`, `Coordinator` (whose `repr` hides the name and

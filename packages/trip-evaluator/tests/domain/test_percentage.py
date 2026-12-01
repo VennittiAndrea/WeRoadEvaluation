@@ -28,5 +28,6 @@ def test_rejects_anything_but_decimal(value: object, type_name: str) -> None:
         Percentage(value)  # type: ignore[arg-type]
 
 
-def test_formats_as_a_percentage() -> None:
-    assert str(Percentage(Decimal("12.5"))) == "12.5%"
+@pytest.mark.parametrize(("value", "text"), [("12.5", "12.5%"), ("1E+1", "10%"), ("-0", "0%")])
+def test_formats_as_a_percentage_in_plain_notation(value: str, text: str) -> None:
+    assert str(Percentage(Decimal(value))) == text

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from trip_evaluator.domain._checks import require_decimal, require_match
+from trip_evaluator.domain._format import plain_decimal
 
 _CURRENCY_CODE = re.compile(r"[A-Z]{3}")
 
@@ -88,7 +89,7 @@ class Money:
 
     def __str__(self) -> str:
         """Format as `1709.50 EUR`."""
-        return f"{self.amount} {self.currency}"
+        return f"{plain_decimal(self.amount)} {self.currency}"
 
     def _require_same_currency(self, other: "Money") -> None:
         if other.currency != self.currency:

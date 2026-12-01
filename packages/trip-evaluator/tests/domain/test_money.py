@@ -115,8 +115,12 @@ def test_mismatch_error_names_both_currencies() -> None:
     assert str(error) == "cannot combine EUR with USD"
 
 
-def test_formats_amount_then_currency() -> None:
-    assert str(eur("1709.50")) == "1709.50 EUR"
+@pytest.mark.parametrize(
+    ("amount", "text"),
+    [("1709.50", "1709.50 EUR"), ("1E+3", "1000 EUR"), ("-5", "-5 EUR"), ("-0", "0 EUR")],
+)
+def test_formats_amount_then_currency_in_plain_notation(amount: str, text: str) -> None:
+    assert str(eur(amount)) == text
 
 
 # Property tests are module-level: Hypothesis rejects a test method whose class is

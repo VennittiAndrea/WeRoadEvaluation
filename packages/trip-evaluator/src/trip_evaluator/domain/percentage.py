@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from trip_evaluator.domain._checks import require_percentage
+from trip_evaluator.domain._format import plain_decimal
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -22,4 +23,4 @@ class Percentage:
 
     def __str__(self) -> str:
         """Format as `12.5%`."""
-        return f"{self.value}%"
+        return f"{plain_decimal(self.value)}%"
