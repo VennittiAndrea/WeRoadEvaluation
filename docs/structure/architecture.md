@@ -200,7 +200,7 @@ persistent store can replace when the API needs to survive restarts.
 
 | To add | You write | You touch |
 |---|---|---|
-| A selection criterion | A `Criterion[Departure]` or `Criterion[Trip]` subclass in `domain/criteria/` with `evaluate(subject) -> Verdict` and optionally `hint()` | One entry in `DEPARTURE_CRITERIA` or `TRIP_CRITERIA` (`domain/criteria/registry.py`) mapping its config key to the class |
+| A selection criterion | A `Criterion[Departure]` or `Criterion[Trip]` subclass in `domain/criteria/` with `evaluate(subject) -> Verdict` and optionally `hint()` | One `CriterionEntry` in `DEPARTURE_CRITERIA`, `TRIP_CRITERIA` or `ALWAYS_APPLIED_CRITERIA` (`domain/criteria/registry.py`): its config key, the class, and a converter per parameter |
 | A trip source | An adapter implementing `TripCatalog` | `bootstrap` |
 | A flight provider (SerpApi, Duffel) | A `FlightProvider` in `flight_search` | The provider registry, and its config key |
 | An output format (JSON, Excel) | A `ReportWriter` | The writer registry |
@@ -216,6 +216,13 @@ either a departure or a trip: the WeRoad listing gives each departure's dates,
 price, discount, status and age bracket, while the destination is only in the
 trip details, so departure criteria run first and trip details are fetched only
 for the departures they keep.
+
+Each registry entry builds its criterion from the parsed YAML section: it
+converts each raw value (`20` to `Decimal("20")`) and reports a problem as a
+`SectionError` naming the key, to which the configuration layer adds the path
+(FR-6.2). A `VocabularyTally` counts the WeRoad values the domain does not
+know over every listed departure, before any rule, so the run summary names a
+new status even when other rules reject the departures that carry it.
 
 ## 7. AI agents: not now, ready for later
 

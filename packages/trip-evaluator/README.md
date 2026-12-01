@@ -24,13 +24,16 @@ only:
 | `values` | `DateRange`, `Place`, `AirportCode`, `TripSlug`, `MoneyPot`, `MeetingInfo` and `TimeSource`, `AgeBracket`, `SalesStatus`, `Coordinator`, and `Unrecognized` for a source value outside the known vocabulary |
 | `entities` | `Trip`, `Departure`, `Traveller` |
 | `diagnostics` | `RunWarning` and the `Stage` that raised it |
+| `vocabulary` | `VocabularyTally`, which counts the WeRoad values this version does not know over a run |
 | `criteria.framework` | `Criterion[S]` (judges a departure or a trip and returns a `Verdict`), `AllOf`, `CatalogQueryHint` |
 | `criteria.discount` | `MinDiscount(min_percent)` |
 | `criteria.always_applied` | `AgeFits(traveller)`, `BookableStatus(include)` |
-| `criteria.registry` | `DEPARTURE_CRITERIA` and `TRIP_CRITERIA`, keyed by the section name under `criteria:` in the configuration |
+| `criteria.sections` | `CriterionEntry` (builds a criterion from its YAML section), `Parameter`, the converters and `SectionError` |
+| `criteria.registry` | `DEPARTURE_CRITERIA`, `TRIP_CRITERIA` and `ALWAYS_APPLIED_CRITERIA`, keyed by the section name under `criteria:` in the configuration |
 
-Every value object validates itself on construction and raises `TypeError` or
-`ValueError` with a message naming the field.
+Every value object and entity validates every field on construction and raises
+`TypeError` or `ValueError` with a message naming the field. `Coordinator`'s
+`repr` hides the name and link (NFR-8.4).
 
 **Public API:** not yet defined (plan step 4). Everything importable from the
 package root is public; modules whose name starts with `_` are internal.

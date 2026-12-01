@@ -194,11 +194,23 @@ criteria framework with its first rule.
       one (kept, with a warning).
 - [x] Property tests (`hypothesis`): `AllOf([])` matches everything; `AllOf` is
       order-independent; `AllOf([c])` behaves like `c`. Also: nesting `AllOf`
-      changes nothing, hints combine commutatively and associatively, and each
-      rule matches exactly the inputs its definition says.
+      changes nothing, hints combine commutatively and associatively, each
+      rule matches exactly the inputs its definition says, and no registered
+      criterion keeps a departure its own hint would hide (FR-2.7; a
+      deliberately unsound hint made it fail).
 - [x] `Money` refuses arithmetic across currencies, and no `float` reaches it.
-- [x] Domain coverage ≥ 95%: 100% of lines and branches; mutation score 100%
-      (380 of 380 mutants killed); the domain tests pass 10 runs in a row.
+- [x] Domain coverage ≥ 95%: 100% of lines and branches. Mutation score 99.9%
+      (733 of 734 killed). The survivor turns the format code `"f"` into `"F"`,
+      which differ only for NaN and infinity, values `Money` and `Percentage`
+      reject: an equivalent mutant. The domain tests pass 10 runs in a row.
+- [x] Reviewed (2026-12-01). The review found no high-severity defect. Its
+      findings were fixed in their own commits: criteria built from their
+      configuration section with converted values; `sales_status` in an
+      always-applied registry; unknown WeRoad values tallied over the whole
+      run; every field type-checked; coordinator data kept out of `repr`;
+      numbers printed in plain notation; whole error messages in tests; wider
+      property tests. Checking the 357 stored trips against the value objects
+      found one real slug with two hyphens in a row, now accepted.
 
 **Deviations from the plan (2026-11-30).**
 - *Criteria judge a departure or a trip, not both.* The plan had
@@ -213,10 +225,20 @@ criteria framework with its first rule.
   departure *and* flag it (an unknown age bracket or status), as FR-1.2 and
   FR-2.9 require. A rejection carries no warnings.
 - *`RunWarning`, not `Warning`:* `Warning` is a Python built-in.
-- *`Percentage` value object added,* for the departure's discount; the same range
-  check validates `MinDiscount.min_percent`, with the error text FR-6.2 shows.
-- *Criterion fields are named like their YAML keys* (`min_percent`), so the
-  configuration step can build a criterion from its section directly.
+- *Value objects added:* `Percentage` (a departure's discount), `AirportCode`
+  (the trip's airports) and `Unrecognized` (a WeRoad value outside the known
+  vocabulary, which the rules keep with a warning).
+- *Registry entries build their criterion from the YAML section.* A
+  `CriterionEntry` (`domain/criteria/sections.py`) pairs the criterion class
+  with its parameters, each with a converter from the raw YAML value (`20` to
+  `Decimal("20")`, `["CONFIRMED"]` to a set of `SalesStatus`). Errors name the
+  key in FR-6.2's form (`min_percent: required`); the configuration layer adds
+  the path in front. A third registry, `ALWAYS_APPLIED_CRITERIA`, holds
+  `sales_status`, built from `{}` when the section is absent.
+- *`VocabularyTally` added:* a rejected departure carries no warning, so a new
+  WeRoad status seen only on departures another rule rejects would go
+  unnoticed. The tally counts unknown values over every listed departure, for
+  the run summary.
 
 ---
 

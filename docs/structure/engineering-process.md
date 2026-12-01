@@ -235,6 +235,9 @@ Further rules:
 - **Property tests are module-level functions,** not methods of a test class.
   Hypothesis rejects a test method whose class is created again when the suite
   reruns in the same process, which both `mutmut` and `pytest --count` do.
+- **An equivalent mutant may survive** when no correct test can tell it from the
+  original (it differs only for inputs the code rejects earlier). It is named,
+  with the reason, in the step's status in plan.md.
 - **Error tests check the whole message,** not one word of it. Validation messages
   reach the user (FR-6.2); in step 1, mutants that garbled a field name in a
   message survived until the tests matched the full text.
