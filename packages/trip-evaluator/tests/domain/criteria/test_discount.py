@@ -13,7 +13,10 @@ from trip_evaluator.domain.percentage import Percentage
 
 type DepartureFactory = Callable[..., Departure]
 
-percents = st.decimals(min_value=0, max_value=100, places=1)
+percents = st.one_of(
+    st.integers(min_value=0, max_value=100).map(Decimal),
+    st.decimals(min_value=0, max_value=100, places=2),
+)
 
 
 def with_discount(make_departure: DepartureFactory, percent: str | None) -> Departure:

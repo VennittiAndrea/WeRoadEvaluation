@@ -60,6 +60,9 @@ verdicts = st.one_of(
     st.lists(warnings, max_size=2).map(lambda found: Verdict(matched=True, warnings=tuple(found))),
 )
 fixed_criteria = st.builds(Fixed, verdict=verdicts, fixed_hint=hints)
+subjects = st.integers(min_value=-60, max_value=60)
+# Mixes fixed verdicts with verdicts that depend on the subject.
+criteria = st.one_of(fixed_criteria, st.builds(AtLeast, st.integers(min_value=-50, max_value=50)))
 
 
 class TestRunWarning:
@@ -193,8 +196,8 @@ def test_fr_2_6_all_of_nothing_matches_everything(subject: int) -> None:
     assert AllOf[int](()).evaluate(subject) == ACCEPTED
 
 
-@given(fixed_criteria, st.integers())
-def test_all_of_one_criterion_behaves_like_it(criterion: Fixed, subject: int) -> None:
+@given(criteria, subjects)
+def test_all_of_one_criterion_behaves_like_it(criterion: Criterion[int], subject: int) -> None:
     combined = AllOf((criterion,))
 
     assert combined.evaluate(subject) == criterion.evaluate(subject)
@@ -202,12 +205,14 @@ def test_all_of_one_criterion_behaves_like_it(criterion: Fixed, subject: int) ->
 
 
 @given(
-    st.lists(fixed_criteria, max_size=5).flatmap(
+    st.lists(criteria, max_size=5).flatmap(
         lambda found: st.tuples(st.just(found), st.permutations(found))
     ),
-    st.integers(),
+    subjects,
 )
-def test_all_of_is_order_independent(orders: tuple[list[Fixed], list[Fixed]], subject: int) -> None:
+def test_all_of_is_order_independent(
+    orders: tuple[list[Criterion[int]], list[Criterion[int]]], subject: int
+) -> None:
     original, shuffled = (AllOf(tuple(order)) for order in orders)
     first, second = original.evaluate(subject), shuffled.evaluate(subject)
 
@@ -216,9 +221,9 @@ def test_all_of_is_order_independent(orders: tuple[list[Fixed], list[Fixed]], su
     assert original.hint() == shuffled.hint()
 
 
-@given(st.lists(fixed_criteria, max_size=4), st.lists(fixed_criteria, max_size=4), st.integers())
+@given(st.lists(criteria, max_size=4), st.lists(criteria, max_size=4), subjects)
 def test_nesting_all_of_changes_nothing(
-    left: list[Fixed], right: list[Fixed], subject: int
+    left: list[Criterion[int]], right: list[Criterion[int]], subject: int
 ) -> None:
     flat = AllOf((*left, *right))
     nested = AllOf((AllOf(tuple(left)), AllOf(tuple(right))))
