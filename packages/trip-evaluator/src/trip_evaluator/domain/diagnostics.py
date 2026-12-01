@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
-from trip_evaluator.domain._checks import require_text
+from trip_evaluator.domain._checks import require_instance, require_text
 
 
 class Stage(StrEnum):
@@ -31,6 +31,7 @@ class RunWarning:
     message: str
 
     def __post_init__(self) -> None:
-        """Reject a blank subject or message."""
+        """Reject an unknown stage, and a blank subject or message."""
+        require_instance(self.stage, (Stage,), "warning stage")
         require_text(self.subject, "warning subject")
         require_text(self.message, "warning message")

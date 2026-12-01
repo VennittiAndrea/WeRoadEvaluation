@@ -24,6 +24,26 @@ def require_percentage(value: object, name: str) -> None:
         raise ValueError(msg)
 
 
+def require_instance(value: object, kinds: tuple[type, ...], name: str) -> None:
+    """Raise `TypeError` unless `value` is an instance of one of `kinds`.
+
+    Composed fields are checked so that a wrongly built value fails where it is
+    built, not later where it is used.
+    """
+    if not isinstance(value, kinds):
+        names = ["None" if kind is type(None) else kind.__name__ for kind in kinds]
+        expected = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} or {names[-1]}"
+        msg = f"{name} must be {expected}, not {type(value).__name__}"
+        raise TypeError(msg)
+
+
+def require_bool(value: object, name: str) -> None:
+    """Raise `TypeError` unless `value` is a `bool`."""
+    if not isinstance(value, bool):
+        msg = f"{name} must be a bool, not {type(value).__name__}"
+        raise TypeError(msg)
+
+
 def require_int(value: object, name: str) -> None:
     """Raise `TypeError` unless `value` is an `int` (a `bool` is not)."""
     if isinstance(value, bool) or not isinstance(value, int):
@@ -45,12 +65,17 @@ def require_time(value: object, name: str) -> None:
         raise TypeError(msg)
 
 
-def require_text(value: object, name: str) -> None:
-    """Raise unless `value` is a `str` with at least one visible character."""
+def require_str(value: object, name: str) -> str:
+    """Return `value`, raising `TypeError` unless it is a `str`."""
     if not isinstance(value, str):
         msg = f"{name} must be a str, not {type(value).__name__}"
         raise TypeError(msg)
-    if not value.strip():
+    return value
+
+
+def require_text(value: object, name: str) -> None:
+    """Raise unless `value` is a `str` with at least one visible character."""
+    if not require_str(value, name).strip():
         msg = f"{name} must not be blank"
         raise ValueError(msg)
 
@@ -60,9 +85,6 @@ def require_match(pattern: re.Pattern[str], value: object, name: str, expected: 
 
     `expected` describes the accepted form in the error message.
     """
-    if not isinstance(value, str):
-        msg = f"{name} must be a str, not {type(value).__name__}"
-        raise TypeError(msg)
-    if pattern.fullmatch(value) is None:
+    if pattern.fullmatch(require_str(value, name)) is None:
         msg = f"{name} must be {expected}, got {value!r}"
         raise ValueError(msg)

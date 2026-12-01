@@ -11,9 +11,12 @@ from decimal import Decimal
 from enum import StrEnum
 
 from trip_evaluator.domain._checks import (
+    require_bool,
     require_date,
+    require_instance,
     require_int,
     require_match,
+    require_str,
     require_text,
     require_time,
 )
@@ -131,7 +134,10 @@ class MoneyPot:
     source_text: str
 
     def __post_init__(self) -> None:
-        """Reject a negative amount, or an approximation of no amount."""
+        """Reject a negative amount, an approximation of no amount, and blank text."""
+        require_instance(self.amount, (Money, type(None)), "money pot amount")
+        require_bool(self.approximate, "approximate")
+        require_text(self.source_text, "money pot text")
         if self.amount is None:
             if self.approximate:
                 msg = "only an amount can be approximate"
@@ -167,6 +173,7 @@ class MeetingInfo:
     def __post_init__(self) -> None:
         """Reject a time with a time zone, and a blank place."""
         require_time(self.time, "meeting time")
+        require_instance(self.time_source, (TimeSource,), "time source")
         if self.time.tzinfo is not None:
             msg = f"meeting time must be destination-local, without a time zone: {self.time}"
             raise ValueError(msg)
@@ -228,6 +235,10 @@ class Unrecognized:
     """
 
     raw: str
+
+    def __post_init__(self) -> None:
+        """Reject anything but text; an empty value is kept, it is what was sent."""
+        require_str(self.raw, "unrecognised value")
 
     def __str__(self) -> str:
         """Return the source value."""

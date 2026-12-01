@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 
-from trip_evaluator.domain._checks import require_decimal
+from trip_evaluator.domain._checks import require_decimal, require_match
 
 _CURRENCY_CODE = re.compile(r"[A-Z]{3}")
 
@@ -42,9 +42,7 @@ class Money:
         if not self.amount.is_finite():
             msg = f"amount must be finite, got {self.amount}"
             raise ValueError(msg)
-        if _CURRENCY_CODE.fullmatch(self.currency) is None:
-            msg = f"currency must be an ISO 4217 code such as EUR, got {self.currency!r}"
-            raise ValueError(msg)
+        require_match(_CURRENCY_CODE, self.currency, "currency", "an ISO 4217 code such as EUR")
 
     def __add__(self, other: object) -> "Money":
         """Return the sum of two amounts in the same currency."""

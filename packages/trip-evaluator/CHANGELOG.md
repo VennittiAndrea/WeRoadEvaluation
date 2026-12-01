@@ -18,7 +18,8 @@ All notable changes to `trip-evaluator` are documented here. The format follows
   `AirportCode`, `TripSlug` (consecutive hyphens included, as WeRoad writes them), `MoneyPot`, `MeetingInfo` with its `TimeSource`,
   `AgeBracket`, `SalesStatus`, `Coordinator`, and `Unrecognized` for source
   values outside the known vocabulary.
-- Domain entities `Trip`, `Departure` and `Traveller`.
+- Domain entities `Trip`, `Departure` and `Traveller`. Every field of the domain
+  types is checked on construction, with an error naming the field.
 - Selection criteria framework: `Criterion` over a departure or a trip, its
   `Verdict` with the `RunWarning`s of a kept subject, the `AllOf` combinator
   and the `CatalogQueryHint` that narrows the catalogue download.

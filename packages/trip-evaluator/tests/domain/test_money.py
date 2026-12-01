@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 import pytest
@@ -35,8 +36,13 @@ class TestConstruction:
 
     @pytest.mark.parametrize("currency", ["eur", "EU", "EURO", "", "E1R", " EUR"])
     def test_rejects_currency_not_an_iso_code(self, currency: str) -> None:
-        with pytest.raises(ValueError, match="ISO 4217"):
+        message = f"currency must be an ISO 4217 code such as EUR, got {currency!r}"
+        with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
             Money(Decimal(1), currency)
+
+    def test_rejects_a_currency_that_is_not_text(self) -> None:
+        with pytest.raises(TypeError, match=r"^currency must be a str, not NoneType$"):
+            Money(Decimal(1), None)  # type: ignore[arg-type]
 
     def test_equal_amounts_with_different_scale_are_equal(self) -> None:
         assert eur("10") == eur("10.00")

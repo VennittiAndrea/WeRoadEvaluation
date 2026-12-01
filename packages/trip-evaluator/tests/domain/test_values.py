@@ -152,6 +152,18 @@ class TestMoneyPot:
         with pytest.raises(ValueError, match=r"^money pot amount must not be negative"):
             MoneyPot(amount=Money(Decimal(-1), "EUR"), approximate=False, source_text="-1")
 
+    def test_rejects_blank_source_text(self) -> None:
+        with pytest.raises(ValueError, match=r"^money pot text must not be blank$"):
+            MoneyPot(amount=None, approximate=False, source_text=" ")
+
+    def test_rejects_an_approximation_flag_that_is_not_a_bool(self) -> None:
+        with pytest.raises(TypeError, match=r"^approximate must be a bool, not str$"):
+            MoneyPot(amount=None, approximate="no", source_text="x")  # type: ignore[arg-type]
+
+    def test_rejects_an_amount_that_is_not_money(self) -> None:
+        with pytest.raises(TypeError, match=r"^money pot amount must be Money or None, not int$"):
+            MoneyPot(amount=210, approximate=False, source_text="210")  # type: ignore[arg-type]
+
     def test_accepts_a_zero_amount(self) -> None:
         pot = MoneyPot(amount=Money(Decimal(0), "EUR"), approximate=False, source_text="0 euro")
 
@@ -180,6 +192,10 @@ class TestMeetingInfo:
     def test_rejects_a_time_that_is_not_a_time(self) -> None:
         with pytest.raises(TypeError, match=r"^meeting time must be a time, not str$"):
             MeetingInfo("18:00", TimeSource.STATED, None)  # type: ignore[arg-type]
+
+    def test_rejects_a_time_source_that_is_not_one(self) -> None:
+        with pytest.raises(TypeError, match=r"^time source must be TimeSource, not str$"):
+            MeetingInfo(time(18, 0), "stated", None)  # type: ignore[arg-type]
 
     def test_time_sources_name_where_the_time_came_from(self) -> None:
         assert [source.value for source in TimeSource] == ["stated", "assumed"]
@@ -241,6 +257,13 @@ class TestUnrecognized:
 
     def test_formats_as_the_source_value(self) -> None:
         assert str(Unrecognized("SOLD_OUT")) == "SOLD_OUT"
+
+    def test_an_empty_source_value_is_kept(self) -> None:
+        assert Unrecognized("").raw == ""
+
+    def test_rejects_a_source_value_that_is_not_text(self) -> None:
+        with pytest.raises(TypeError, match=r"^unrecognised value must be a str, not int$"):
+            Unrecognized(60)  # type: ignore[arg-type]
 
 
 class TestCoordinator:

@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from decimal import Decimal
 
@@ -72,6 +73,33 @@ class TestDeparture:
 
         assert make_departure(price=free, base_price=free).price == free
 
+    @pytest.mark.parametrize(
+        ("field", "value", "message"),
+        [
+            ("trip_slug", "Portogallo", "trip_slug must be TripSlug, not str"),
+            ("dates", ("2027-04-02", "2027-04-09"), "dates must be DateRange, not tuple"),
+            ("price", Decimal(1709), "price must be Money, not Decimal"),
+            ("base_price", 1799, "base_price must be Money, not int"),
+            ("discount", Decimal(5), "discount must be Percentage or None, not Decimal"),
+            (
+                "sales_status",
+                "PLANNED",
+                "sales_status must be SalesStatus or Unrecognized, not str",
+            ),
+            (
+                "age_bracket",
+                "18-25",
+                "age_bracket must be AgeBracket, Unrecognized or None, not str",
+            ),
+            ("coordinator", "Giulia", "coordinator must be Coordinator or None, not str"),
+        ],
+    )
+    def test_rejects_a_field_of_the_wrong_type(
+        self, make_departure: DepartureFactory, field: str, value: object, message: str
+    ) -> None:
+        with pytest.raises(TypeError, match=f"^{re.escape(message)}$"):
+            make_departure(**{field: value})
+
 
 class TestTrip:
     def test_fr_3_3_keeps_the_destination_airports(self, make_trip: TripFactory) -> None:
@@ -109,6 +137,31 @@ class TestTrip:
     def test_rejects_blank_text(self, make_trip: TripFactory, field: str, label: str) -> None:
         with pytest.raises(ValueError, match=f"^{label} must not be blank$"):
             make_trip(**{field: " "})
+
+    @pytest.mark.parametrize(
+        ("field", "value", "message"),
+        [
+            ("slug", "Portogallo", "slug must be TripSlug, not str"),
+            ("place", "Portogallo", "place must be Place, not str"),
+            ("money_pot", Decimal(210), "money_pot must be MoneyPot or None, not Decimal"),
+            ("meeting", "18:00", "meeting must be MeetingInfo or None, not str"),
+            (
+                "outbound_arrival_airport",
+                "LIS",
+                "outbound_arrival_airport must be AirportCode or None, not str",
+            ),
+            (
+                "return_departure_airport",
+                "OPO",
+                "return_departure_airport must be AirportCode or None, not str",
+            ),
+        ],
+    )
+    def test_rejects_a_field_of_the_wrong_type(
+        self, make_trip: TripFactory, field: str, value: object, message: str
+    ) -> None:
+        with pytest.raises(TypeError, match=f"^{re.escape(message)}$"):
+            make_trip(**{field: value})
 
 
 class TestTraveller:

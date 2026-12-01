@@ -76,6 +76,10 @@ class TestRunWarning:
         with pytest.raises(ValueError, match=f"^{error} must not be blank$"):
             RunWarning(Stage.SELECTION, subject, message)
 
+    def test_rejects_a_stage_that_is_not_one(self) -> None:
+        with pytest.raises(TypeError, match=r"^warning stage must be Stage, not str$"):
+            RunWarning("selection", "tour-1", "text")  # type: ignore[arg-type]
+
     def test_stages_follow_the_pipeline(self) -> None:
         assert [stage.value for stage in Stage] == ["selection", "enrichment", "flights"]
 
