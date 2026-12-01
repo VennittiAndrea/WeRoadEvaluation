@@ -262,3 +262,8 @@ class Coordinator:
         require_text(self.full_name, "coordinator name")
         if self.instagram_url is not None:
             require_text(self.instagram_url, "instagram link")
+
+    def __repr__(self) -> str:
+        """Hide the name and link, which must not reach logs above DEBUG (NFR-8.4)."""
+        link = "None" if self.instagram_url is None else "<hidden>"
+        return f"Coordinator(full_name=<hidden>, instagram_url={link})"

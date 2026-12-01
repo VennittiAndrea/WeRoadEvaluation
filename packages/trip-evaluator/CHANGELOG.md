@@ -16,7 +16,8 @@ All notable changes to `trip-evaluator` are documented here. The format follows
   arithmetic or comparison across currencies) and `Percentage` (0-100).
 - Domain value objects for trips and departures: `DateRange`, `Place`,
   `AirportCode`, `TripSlug` (consecutive hyphens included, as WeRoad writes them), `MoneyPot`, `MeetingInfo` with its `TimeSource`,
-  `AgeBracket`, `SalesStatus`, `Coordinator`, and `Unrecognized` for source
+  `AgeBracket`, `SalesStatus`, `Coordinator` (whose `repr` hides the name and
+  link), and `Unrecognized` for source
   values outside the known vocabulary.
 - Domain entities `Trip`, `Departure` and `Traveller`. Every field of the domain
   types is checked on construction, with an error naming the field.

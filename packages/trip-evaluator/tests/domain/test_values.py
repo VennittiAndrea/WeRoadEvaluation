@@ -280,6 +280,16 @@ class TestCoordinator:
         with pytest.raises(ValueError, match=r"^coordinator name must not be blank$"):
             Coordinator(" ", None)
 
+    def test_nfr_8_4_repr_hides_name_and_link(self) -> None:
+        coordinator = Coordinator("Giulia Esempio", "https://www.instagram.com/giulia.esempio")
+
+        assert repr(coordinator) == "Coordinator(full_name=<hidden>, instagram_url=<hidden>)"
+
+    def test_repr_shows_that_no_link_was_published(self) -> None:
+        assert repr(Coordinator("Giulia Esempio", None)) == (
+            "Coordinator(full_name=<hidden>, instagram_url=None)"
+        )
+
     def test_rejects_a_blank_link(self) -> None:
         with pytest.raises(ValueError, match=r"^instagram link must not be blank$"):
             Coordinator("Giulia Esempio", "")

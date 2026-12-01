@@ -28,6 +28,14 @@ class TestDeparture:
         assert departure.age_bracket == AgeBracket(25, 35)
         assert departure.coordinator == coordinator
 
+    def test_nfr_8_4_repr_does_not_reveal_the_coordinator(
+        self, make_departure: DepartureFactory
+    ) -> None:
+        departure = make_departure(coordinator=Coordinator("Giulia Esempio", "https://ig/giulia"))
+
+        assert "Giulia" not in repr(departure)
+        assert "ig/giulia" not in repr(departure)
+
     def test_fr_1_2_keeps_an_unrecognized_status(self, make_departure: DepartureFactory) -> None:
         departure = make_departure(sales_status=Unrecognized("SOLD_OUT"))
 
