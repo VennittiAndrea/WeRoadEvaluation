@@ -1,9 +1,12 @@
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from trip_evaluator.domain.criteria.always_applied import AgeFits, BookableStatus
+from trip_evaluator.domain.criteria.discount import MinDiscount
 from trip_evaluator.domain.criteria.framework import (
     ACCEPTED,
     NO_HINT,
@@ -14,6 +17,7 @@ from trip_evaluator.domain.criteria.framework import (
     Verdict,
 )
 from trip_evaluator.domain.diagnostics import RunWarning, Stage
+from trip_evaluator.domain.entities import Traveller
 
 
 @dataclass(frozen=True)
@@ -134,6 +138,18 @@ def test_no_hint_is_neutral(a: CatalogQueryHint) -> None:
 class TestCriterion:
     def test_a_criterion_without_a_hint_asks_for_everything(self) -> None:
         assert AtLeast(3).hint() == NO_HINT
+
+    @pytest.mark.parametrize(
+        "criterion",
+        [
+            AllOf[int](()),
+            MinDiscount(Decimal(10)),
+            AgeFits(Traveller(30)),
+            BookableStatus(),
+        ],
+    )
+    def test_slotted_criteria_have_no_instance_dict(self, criterion: object) -> None:
+        assert not hasattr(criterion, "__dict__")
 
 
 class TestAllOf:

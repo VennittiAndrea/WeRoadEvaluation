@@ -64,6 +64,8 @@ class Criterion[S](ABC):
     A new rule is a new subclass plus its registry entry (FR-2.8).
     """
 
+    __slots__ = ()
+
     @abstractmethod
     def evaluate(self, subject: S) -> Verdict:
         """Judge `subject`."""
