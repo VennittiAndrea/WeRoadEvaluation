@@ -1,6 +1,7 @@
 """Runtime guards for values that arrive from outside the type checker's view."""
 
 import re
+from collections.abc import Iterable
 from datetime import date, datetime, time
 from decimal import Decimal
 
@@ -35,6 +36,14 @@ def require_instance(value: object, kinds: tuple[type, ...], name: str) -> None:
         expected = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} or {names[-1]}"
         msg = f"{name} must be {expected}, not {type(value).__name__}"
         raise TypeError(msg)
+
+
+def require_members(values: Iterable[object], kind: type, name: str) -> None:
+    """Raise `TypeError` unless every element of `values` is a `kind`."""
+    for value in values:
+        if not isinstance(value, kind):
+            msg = f"{name} must hold {kind.__name__} values, got {value!r}"
+            raise TypeError(msg)
 
 
 def require_bool(value: object, name: str) -> None:

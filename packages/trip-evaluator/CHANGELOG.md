@@ -27,5 +27,6 @@ All notable changes to `trip-evaluator` are documented here. The format follows
   `min_percent`, inclusive; registered under the configuration key `discount`.
 - Rules applied to every selection: `AgeFits` (FR-2.9), the traveller's age
   within the departure's bracket, bounds included, and `BookableStatus`
-  (FR-1.2), every sales status except `WAITING_LIST` by default. An age
+  (FR-1.2), every sales status except `WAITING_LIST` by default, its
+  include-list a frozenset of `SalesStatus`. An age
   bracket or status not recognised keeps the departure with a warning.

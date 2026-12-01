@@ -126,6 +126,16 @@ class TestBookableStatus:
             ),
         )
 
+    def test_rejects_an_include_list_that_is_not_a_frozenset(self) -> None:
+        with pytest.raises(TypeError, match=r"^include must be frozenset, not set$"):
+            BookableStatus({SalesStatus.PLANNED})  # type: ignore[arg-type]
+
+    def test_rejects_an_include_list_of_plain_text(self) -> None:
+        with pytest.raises(
+            TypeError, match=r"^include must hold SalesStatus values, got 'planned'$"
+        ):
+            BookableStatus(frozenset({"planned"}))  # type: ignore[arg-type]
+
     def test_rejects_an_empty_include_list(self) -> None:
         with pytest.raises(ValueError, match=r"^include must name at least one sales status$"):
             BookableStatus(frozenset())

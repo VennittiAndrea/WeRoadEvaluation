@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from trip_evaluator.domain._checks import require_instance, require_members
 from trip_evaluator.domain.criteria.framework import ACCEPTED, REJECTED, Criterion, Verdict
 from trip_evaluator.domain.diagnostics import RunWarning, Stage
 from trip_evaluator.domain.entities import Departure, Traveller
@@ -59,7 +60,9 @@ class BookableStatus(Criterion[Departure]):
     include: frozenset[SalesStatus] = DEFAULT_BOOKABLE_STATUSES
 
     def __post_init__(self) -> None:
-        """Reject an empty include-list, which would keep nothing."""
+        """Reject anything but a non-empty frozenset of sales statuses."""
+        require_instance(self.include, (frozenset,), "include")
+        require_members(self.include, SalesStatus, "include")
         if not self.include:
             msg = "include must name at least one sales status"
             raise ValueError(msg)
