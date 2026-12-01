@@ -31,7 +31,8 @@ class TestConstruction:
 
     @pytest.mark.parametrize("amount", ["NaN", "sNaN", "Infinity", "-Infinity"])
     def test_rejects_non_realistic_amounts(self, amount: str) -> None:
-        with pytest.raises(ValueError, match="finite"):
+        message = f"amount must be finite, got {Decimal(amount)}"
+        with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
             Money(Decimal(amount), "EUR")
 
     @pytest.mark.parametrize("currency", ["eur", "EU", "EURO", "", "E1R", " EUR"])
@@ -64,7 +65,7 @@ class TestArithmetic:
 
     @pytest.mark.parametrize("operation", [Money.__add__, Money.__sub__])
     def test_nfr_6_1_refuses_mixed_currencies(self, operation: object) -> None:
-        with pytest.raises(CurrencyMismatchError, match="cannot combine EUR with USD"):
+        with pytest.raises(CurrencyMismatchError, match=r"^cannot combine EUR with USD$"):
             operation(eur("1"), Money(Decimal(1), "USD"))  # type: ignore[operator]
 
     @pytest.mark.parametrize("other", [1, Decimal(1), 1.0, "1"])

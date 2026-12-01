@@ -73,7 +73,8 @@ class TestPlace:
 
     @pytest.mark.parametrize("code", ["pt", "PRT", "P", "", "P1"])
     def test_rejects_a_code_not_iso_alpha_2(self, code: str) -> None:
-        with pytest.raises(ValueError, match=r"^country_code must be an ISO 3166-1 alpha-2"):
+        message = f"country_code must be an ISO 3166-1 alpha-2 code, got {code!r}"
+        with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
             Place(country="Portogallo", country_code=code, continent="Europa")
 
     @pytest.mark.parametrize("field", ["country", "continent"])
@@ -96,7 +97,8 @@ class TestAirportCode:
 
     @pytest.mark.parametrize("code", ["lis", "LI", "LISB", "", "L1S"])
     def test_rejects_anything_but_three_capital_letters(self, code: str) -> None:
-        with pytest.raises(ValueError, match=r"^airport code must be 3 capital letters \(IATA\)"):
+        message = f"airport code must be 3 capital letters (IATA), got {code!r}"
+        with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
             AirportCode(code)
 
     def test_rejects_a_code_that_is_not_text(self) -> None:
@@ -149,7 +151,9 @@ class TestMoneyPot:
             MoneyPot(amount=None, approximate=True, source_text="circa")
 
     def test_rejects_a_negative_amount(self) -> None:
-        with pytest.raises(ValueError, match=r"^money pot amount must not be negative"):
+        with pytest.raises(
+            ValueError, match=r"^money pot amount must not be negative, got -1 EUR$"
+        ):
             MoneyPot(amount=Money(Decimal(-1), "EUR"), approximate=False, source_text="-1")
 
     def test_rejects_blank_source_text(self) -> None:
@@ -186,7 +190,10 @@ class TestMeetingInfo:
             MeetingInfo(time(18, 0), TimeSource.STATED, " ")
 
     def test_nfr_6_2_rejects_a_time_with_a_time_zone(self) -> None:
-        with pytest.raises(ValueError, match=r"^meeting time must be destination-local"):
+        with pytest.raises(
+            ValueError,
+            match=r"^meeting time must be destination-local, without a time zone: 18:00:00\+00:00$",
+        ):
             MeetingInfo(time(18, 0, tzinfo=UTC), TimeSource.STATED, None)
 
     def test_rejects_a_time_that_is_not_a_time(self) -> None:

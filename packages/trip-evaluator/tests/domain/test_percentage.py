@@ -12,13 +12,13 @@ def test_accepts_values_from_0_to_100(value: str) -> None:
 
 @pytest.mark.parametrize("value", ["-0.01", "100.01", "-5", "250"])
 def test_rejects_values_outside_0_to_100(value: str) -> None:
-    with pytest.raises(ValueError, match="between 0 and 100"):
+    with pytest.raises(ValueError, match=f"^percentage must be between 0 and 100, got {value}$"):
         Percentage(Decimal(value))
 
 
 @pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
 def test_rejects_non_finite_values(value: str) -> None:
-    with pytest.raises(ValueError, match="between 0 and 100"):
+    with pytest.raises(ValueError, match=f"^percentage must be between 0 and 100, got {value}$"):
         Percentage(Decimal(value))
 
 

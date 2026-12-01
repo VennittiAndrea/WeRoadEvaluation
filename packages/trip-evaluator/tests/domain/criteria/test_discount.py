@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from decimal import Decimal
 
@@ -56,8 +57,9 @@ class TestMinDiscount:
         assert criterion.evaluate(with_discount(make_departure, "99.9")) == REJECTED
 
     @pytest.mark.parametrize("threshold", ["-1", "100.5", "NaN"])
-    def test_fr_6_2_rejects_a_threshold_outside_0_to_100(self, threshold: str) -> None:
-        with pytest.raises(ValueError, match=r"^min_percent must be between 0 and 100, got "):
+    def test_rejects_a_threshold_outside_0_to_100(self, threshold: str) -> None:
+        message = f"min_percent must be between 0 and 100, got {threshold}"
+        with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
             MinDiscount(Decimal(threshold))
 
     def test_rejects_a_float_threshold(self) -> None:
