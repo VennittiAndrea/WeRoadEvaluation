@@ -52,4 +52,4 @@ All terms used in the project are in [docs/structure/legend.md](docs/structure/l
 Remeber that we have skill to write high quality standard code.  We follow TDD rules too. I want a modular, clean, strong architecture. We build now to facilitate our future and make a great software.
 
 ### Agentic AI
-For now, we don't want 
+For now, we don't want AI agents. The architecture must be able to handle adding them later.
