@@ -265,10 +265,13 @@ Travelpayouts stays a documented alternative. The reasoning that led there:
    re-implement the same `tfs` encoding and parsing for no gain. Using it requires
    your explicit OK on the NFR-10.3 exception (browser impersonation) and the
    grey area of Google's terms.
-2. **Travelpayouts as the secondary provider.** It is official and free. Its
-   cached prices serve as a fallback when fast-flights fails, and as a sanity
-   check on its prices. Whether its responses include exact times (needed for
-   the meeting-time check) is to be measured.
+2. **SerpApi as the secondary provider, within its free tier.** It returns
+   Google Flights results as JSON, and SerpApi does the scraping and carries
+   the terms towards Google. 250 free searches a month (a round trip counts
+   as 2) are enough for a fallback when fast-flights fails and for spot checks
+   of its prices. Travelpayouts stays a documented alternative: official and
+   free, but its prices are cached rather than live, and whether its responses
+   include exact times (needed for the meeting-time check) is to be measured.
 3. **Our own client only if** both turn out unusable on our routes in the step 6
    spike.
 
