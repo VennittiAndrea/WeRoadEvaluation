@@ -111,9 +111,9 @@ code is born under the rules (engineering-process.md).
 **Requirements.** NFR-1.2, NFR-1.3, NFR-3.4, NFR-4.2, NFR-4.4, NFR-4.5,
 NFR-8.1, NFR-8.3, NFR-9.1 – NFR-9.3, NFR-9.5 – NFR-9.7.
 
-**Definition of done.** Status at the end of the local work (branch
-`chore/workspace-setup`, not yet pushed). The four unticked items need the
-GitHub repository.
+**Definition of done.** Status on 2026-12-04: step 0 is on `main` (pull
+request #1, rebase and merge, 2026-12-01). The three unticked items still need
+to be exercised on the GitHub repository.
 - [x] `uv sync --locked` from a fresh clone creates `.venv` with Python 3.13.18
       and installs everything; `uv run pytest` passes (96 tests); nothing is
       installed outside the repo except `uv` and the interpreter in uv's folder
